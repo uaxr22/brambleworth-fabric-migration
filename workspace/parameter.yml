@@ -1,0 +1,60 @@
+# fabric-cicd parameterisation: https://microsoft.github.io/fabric-cicd/latest/how_to/parameterization/
+#
+# Items in Git carry DEV placeholder GUIDs. At deploy time fabric-cicd swaps them for the
+# real IDs in the target workspace. Environment keys must match the --environment argument
+# passed to deploy/deploy.py (DEV / TEST / PROD).
+#
+# Notebook *code* never contains GUIDs: lakehouse paths are resolved at runtime with
+# notebookutils (see bwb_fabric.config.fabric_layout). Only item metadata needs replacing.
+
+find_replace:
+  # --- Notebook default lakehouse + pipeline Lakehouse sink: LH_Bronze --------------------
+  - find_value: "aaaaaaaa-0000-0000-0000-000000000001"
+    replace_value:
+      DEV: "$items.Lakehouse.LH_Bronze.$id"
+      TEST: "$items.Lakehouse.LH_Bronze.$id"
+      PROD: "$items.Lakehouse.LH_Bronze.$id"
+    item_type: ["Notebook", "DataPipeline"]
+
+  # --- LH_Silver --------------------------------------------------------------------------
+  - find_value: "aaaaaaaa-0000-0000-0000-000000000002"
+    replace_value:
+      DEV: "$items.Lakehouse.LH_Silver.$id"
+      TEST: "$items.Lakehouse.LH_Silver.$id"
+      PROD: "$items.Lakehouse.LH_Silver.$id"
+    item_type: "Notebook"
+
+  # --- LH_Gold ----------------------------------------------------------------------------
+  - find_value: "aaaaaaaa-0000-0000-0000-000000000003"
+    replace_value:
+      DEV: "$items.Lakehouse.LH_Gold.$id"
+      TEST: "$items.Lakehouse.LH_Gold.$id"
+      PROD: "$items.Lakehouse.LH_Gold.$id"
+    item_type: "Notebook"
+
+  # --- Workspace that owns the default lakehouse ------------------------------------------
+  - find_value: "11111111-1111-1111-1111-111111111111"
+    replace_value:
+      DEV: "$workspace.$id"
+      TEST: "$workspace.$id"
+      PROD: "$workspace.$id"
+    item_type: "Notebook"
+
+  # --- Same-workspace references inside pipelines -----------------------------------------
+  - find_value: "00000000-0000-0000-0000-000000000000"
+    replace_value:
+      DEV: "$workspace.$id"
+      TEST: "$workspace.$id"
+      PROD: "$workspace.$id"
+    item_type: "DataPipeline"
+
+  # --- Synapse Dedicated SQL Pool connection used by pl_01 (per-environment) ---------------
+  # Create the connection in Fabric (Settings > Manage connections and gateways), give the
+  # deployment service principal 'User' on it, then paste the connection IDs here.
+  - find_value: "cccccccc-0000-0000-0000-000000000d01"
+    replace_value:
+      DEV: "cccccccc-0000-0000-0000-000000000d01"   # TODO: DEV Synapse connection id
+      TEST: "cccccccc-0000-0000-0000-000000000d01"  # TODO: TEST Synapse connection id
+      PROD: "cccccccc-0000-0000-0000-000000000d01"  # TODO: PROD Synapse connection id
+    item_type: "DataPipeline"
+    item_name: "pl_01_migrate_history_from_synapse"

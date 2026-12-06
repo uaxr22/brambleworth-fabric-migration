@@ -1,0 +1,48 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "workspace/**"
+      - "src/**"
+      - "deploy/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: fabric-deploy      # never run two deployments at once
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  dev:
+    needs: ci
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      github_environment: dev
+      fabric_environment: DEV
+      smoke_test: false
+
+  test:
+    needs: dev
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      github_environment: test          # protection rule: 1 reviewer
+      fabric_environment: TEST
+      smoke_test: true                  # full pipeline run + reconciliation must pass
+
+  prod:
+    needs: test
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      github_environment: prod          # protection rules: 2 reviewers, main branch only
+      fabric_environment: PROD
+      exclude_regex: "^nb_00_.*"        # tutorial sample-data notebook never ships to PROD
+      smoke_test: false

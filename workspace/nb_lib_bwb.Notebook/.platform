@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_lib_bwb",
+    "description": "Generated shared library - do not edit"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5e1f2a3b-0000-4000-8000-00000000b0b0"
+  }
+}

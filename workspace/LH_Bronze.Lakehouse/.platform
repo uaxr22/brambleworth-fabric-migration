@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Lakehouse",
+    "displayName": "LH_Bronze",
+    "description": "Raw landing files + append-only bronze tables + ops tables"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3be3a7ee-2fe4-5b89-a458-6ba11a7b5070"
+  }
+}

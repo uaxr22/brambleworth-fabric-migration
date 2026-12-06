@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_01_migrate_history_from_synapse",
+    "description": "Copy legacy Synapse tables into LH_Bronze for history + reconciliation"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "81a51018-91c7-5694-8737-ec49e899be90"
+  }
+}

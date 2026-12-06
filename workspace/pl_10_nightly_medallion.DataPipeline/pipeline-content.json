@@ -1,0 +1,344 @@
+{
+  "properties": {
+    "description": "Nightly medallion load (replaces SQL Agent/ADF trigger of dw.usp_Run_Nightly_Load)",
+    "activities": [
+      {
+        "name": "Bronze ingest",
+        "type": "TridentNotebook",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "999f0706-25de-55bb-947f-8cea6549f3ce",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "Silver conform",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Bronze ingest",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "e179e589-becf-5561-999c-b6bce07dcf71",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "full_reload": {
+              "value": {
+                "value": "@pipeline().parameters.full_reload",
+                "type": "Expression"
+              },
+              "type": "bool"
+            }
+          }
+        }
+      },
+      {
+        "name": "Gold dimensions",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Silver conform",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "2b13a485-3e92-5c52-9abd-5171dc763787",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "load_date": {
+              "value": {
+                "value": "@pipeline().parameters.load_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "Gold fact_sales",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Gold dimensions",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "8878b754-3b4f-501e-b739-82412befcd58",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "full_reload": {
+              "value": {
+                "value": "@pipeline().parameters.full_reload",
+                "type": "Expression"
+              },
+              "type": "bool"
+            }
+          }
+        }
+      },
+      {
+        "name": "Gold weekly summary",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Gold fact_sales",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "824ff1c2-44de-55a9-adee-3e5989c14cb3",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "If parallel run",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Gold weekly summary",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@pipeline().parameters.run_reconciliation",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Reconcile with Synapse",
+              "type": "TridentNotebook",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 120,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "notebookId": "df845701-bd8f-59d7-961e-976a1a82b5aa",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "run_id": {
+                    "value": {
+                      "value": "@pipeline().RunId",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "fail_on_mismatch": {
+                    "value": "true",
+                    "type": "bool"
+                  }
+                }
+              }
+            }
+          ],
+          "ifFalseActivities": []
+        }
+      },
+      {
+        "name": "Fail - Bronze ingest",
+        "type": "Fail",
+        "dependsOn": [
+          {
+            "activity": "Bronze ingest",
+            "dependencyConditions": [
+              "Failed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "message": {
+            "value": "@concat('Bronze ingest failed. RunId: ', pipeline().RunId)",
+            "type": "Expression"
+          },
+          "errorCode": "BWB-ETL-001"
+        }
+      },
+      {
+        "name": "Fail - Silver conform",
+        "type": "Fail",
+        "dependsOn": [
+          {
+            "activity": "Silver conform",
+            "dependencyConditions": [
+              "Failed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "message": {
+            "value": "@concat('Silver conform failed. RunId: ', pipeline().RunId)",
+            "type": "Expression"
+          },
+          "errorCode": "BWB-ETL-001"
+        }
+      },
+      {
+        "name": "Fail - Gold dimensions",
+        "type": "Fail",
+        "dependsOn": [
+          {
+            "activity": "Gold dimensions",
+            "dependencyConditions": [
+              "Failed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "message": {
+            "value": "@concat('Gold dimensions failed. RunId: ', pipeline().RunId)",
+            "type": "Expression"
+          },
+          "errorCode": "BWB-ETL-001"
+        }
+      },
+      {
+        "name": "Fail - Gold fact_sales",
+        "type": "Fail",
+        "dependsOn": [
+          {
+            "activity": "Gold fact_sales",
+            "dependencyConditions": [
+              "Failed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "message": {
+            "value": "@concat('Gold fact_sales failed. RunId: ', pipeline().RunId)",
+            "type": "Expression"
+          },
+          "errorCode": "BWB-ETL-001"
+        }
+      },
+      {
+        "name": "Fail - Gold weekly summary",
+        "type": "Fail",
+        "dependsOn": [
+          {
+            "activity": "Gold weekly summary",
+            "dependencyConditions": [
+              "Failed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "message": {
+            "value": "@concat('Gold weekly summary failed. RunId: ', pipeline().RunId)",
+            "type": "Expression"
+          },
+          "errorCode": "BWB-ETL-001"
+        }
+      }
+    ],
+    "parameters": {
+      "full_reload": {
+        "type": "bool",
+        "defaultValue": false
+      },
+      "load_date": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "run_reconciliation": {
+        "type": "bool",
+        "defaultValue": true
+      }
+    },
+    "annotations": [
+      "bwb",
+      "medallion"
+    ]
+  }
+}

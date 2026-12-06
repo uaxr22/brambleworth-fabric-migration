@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_10_nightly_medallion",
+    "description": "Nightly bronze->silver->gold orchestration"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "08194622-a2d9-54dd-88e3-ae51590f61ed"
+  }
+}

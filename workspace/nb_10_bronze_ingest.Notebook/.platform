@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_10_bronze_ingest",
+    "description": "Landing CSV -> bronze_erp_* (append only)"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "999f0706-25de-55bb-947f-8cea6549f3ce"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_99_table_maintenance",
+    "description": "OPTIMIZE / VACUUM for all medallion tables"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0b1b3ce9-0796-558d-b554-118ebd4a4abe"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "_comment": "Parameter value for pl_01_migrate_history_from_synapse 'tables'. Paste into the pipeline run dialog or pass via deploy/run_pipeline.py. 'filter' lets large facts be copied in yearly slices.",
+  "tables": [
+    {"schema": "dw", "table": "FactSales", "target": "legacy_dw_factsales", "filter": ""},
+    {"schema": "dw", "table": "DimCustomer", "target": "legacy_dw_dimcustomer", "filter": ""},
+    {"schema": "dw", "table": "DimProduct", "target": "legacy_dw_dimproduct", "filter": ""},
+    {"schema": "dw", "table": "DimDate", "target": "legacy_dw_dimdate", "filter": ""},
+    {"schema": "dw", "table": "SalesSummaryWeekly", "target": "legacy_dw_salessummaryweekly", "filter": ""}
+  ]
+}

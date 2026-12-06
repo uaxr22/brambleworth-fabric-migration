@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_40_gold_fact_sales",
+    "description": "Incremental fact_sales via Delta MERGE"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8878b754-3b4f-501e-b739-82412befcd58"
+  }
+}

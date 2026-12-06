@@ -1,0 +1,22 @@
+[project]
+name = "bwb-fabric"
+version = "1.0.0"
+description = "Brambleworth Brands - Synapse Dedicated SQL Pool to Microsoft Fabric migration"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["workspace"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "PL"]
+ignore = ["PLR0913", "PLR0917", "PLR0912", "PLR2004", "PLR0915", "PLC0415", "PLW2901", "B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bwb_fabric"]
+known-local-folder = ["deploy_auth"]

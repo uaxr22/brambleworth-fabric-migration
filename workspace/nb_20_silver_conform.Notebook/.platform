@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_20_silver_conform",
+    "description": "Bronze -> silver: cleanse, dedupe, DQ, upsert"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e179e589-becf-5561-999c-b6bce07dcf71"
+  }
+}

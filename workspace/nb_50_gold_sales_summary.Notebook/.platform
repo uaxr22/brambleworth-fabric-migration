@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_50_gold_sales_summary",
+    "description": "Weekly channel x category summary"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "824ff1c2-44de-55a9-adee-3e5989c14cb3"
+  }
+}

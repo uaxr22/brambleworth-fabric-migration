@@ -1,0 +1,13 @@
+wave,legacy_object,legacy_type,complexity,fabric_target,fabric_layer,converted_in,notebook,test,status
+0,stg.Customer / stg.Product / stg.SalesOrderLine,table (staging),Low,bronze_erp_customers / bronze_erp_products / bronze_erp_sales_order_lines,Bronze,bronze.py,nb_10_bronze_ingest,test_end_to_end,Done
+0,COPY INTO (usp_Run_Nightly_Load),load statement,Low,read_landing + add_audit_columns,Bronze,bronze.py,nb_10_bronze_ingest,test_end_to_end,Done
+1,dw.DimDate / dw.usp_Load_DimDate,table + proc (WHILE loop),Low,dim_date,Gold,dimensions.build_dim_date,nb_30_gold_dimensions,test_dim_date_fiscal_and_iso_attributes,Done
+1,dw.DimProduct / dw.usp_Load_DimProduct,table + proc (SCD1),Medium,silver_product + dim_product,Silver/Gold,silver.conform_products + dimensions.scd1_dimension,nb_20 / nb_30,test_scd1_keeps_keys_updates_in_place_and_adds_unknown,Done
+1,dw.DimCustomer / dw.usp_Load_DimCustomer,table + proc (SCD2),High,silver_customer + dim_customer,Silver/Gold,silver.conform_customers + dimensions.scd2_dimension,nb_20 / nb_30,test_scd2_*,Done
+2,dw.FactSales / dw.usp_Load_FactSales,table + proc (incremental),High,silver_sales_order_line + fact_sales,Silver/Gold,silver.conform_sales_lines + quality + facts.build_fact_sales + storage.merge_upsert,nb_20 / nb_40,test_fact_point_in_time_keys_* + test_end_to_end,Done
+2,dw.EtlWatermark / dw.EtlLog,control tables,Low,ops_etl_watermark / ops_run_log / ops_dq_results,Bronze (ops),storage.py,all,test_end_to_end,Done
+3,dw.SalesSummaryWeekly / dw.usp_Build_SalesSummaryWeekly,table + proc (CTAS/RENAME + windows),Medium,agg_sales_weekly,Gold,aggregates.weekly_sales_summary,nb_50_gold_sales_summary,test_weekly_summary_rolling_wow_and_rank,Done
+3,dw.vw_RetailerSalesPerformance,view (CROSS APPLY),Medium,Direct Lake semantic model measures over gold,Gold/Semantic,playbook example,-,-,Planned
+3,dw.usp_Run_Nightly_Load,orchestration proc,Medium,pl_10_nightly_medallion,Orchestration,pipeline,-,validate_fabric_items,Done
+4,Power BI 'Retailer Performance' (DirectQuery to Synapse),report,Medium,Direct Lake on LH_Gold,Semantic,-,-,UAT,Planned
+4,Synapse pool BWB_DW,platform,-,decommission after 2 clean month-ends,-,-,-,ops_reconciliation,Planned

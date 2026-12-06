@@ -1,0 +1,58 @@
+# Reusable deployment job: one GitHub Environment == one Fabric workspace.
+# Each GitHub Environment (dev / test / prod) defines:
+#   vars.FABRIC_WORKSPACE_ID   target workspace GUID
+#   vars.AZURE_CLIENT_ID       app registration (service principal) with federated credential for this environment
+#   vars.AZURE_TENANT_ID
+name: _deploy
+
+on:
+  workflow_call:
+    inputs:
+      github_environment:
+        type: string
+        required: true
+      fabric_environment:
+        type: string
+        required: true
+      exclude_regex:
+        type: string
+        default: ""
+      smoke_test:
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.fabric_environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.github_environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-deploy.txt
+      - name: Azure login (OIDC, no stored secret)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Publish Fabric items (fabric-cicd)
+        run: |
+          ARGS="--environment ${{ inputs.fabric_environment }} --workspace-id ${{ vars.FABRIC_WORKSPACE_ID }}"
+          if [ -n "${{ inputs.exclude_regex }}" ]; then ARGS="$ARGS --exclude ${{ inputs.exclude_regex }}"; fi
+          python deploy/deploy.py $ARGS
+      - name: Smoke test - run nightly pipeline
+        if: ${{ inputs.smoke_test }}
+        run: >
+          python deploy/run_pipeline.py
+          --workspace-id ${{ vars.FABRIC_WORKSPACE_ID }}
+          --pipeline pl_10_nightly_medallion
+          --param run_reconciliation=true
+          --timeout-min 90

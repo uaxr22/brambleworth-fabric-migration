@@ -1,0 +1,124 @@
+{
+  "properties": {
+    "description": "One-off / wave-based historical copy of Synapse Dedicated SQL Pool tables into LH_Bronze (legacy_* tables)",
+    "activities": [
+      {
+        "name": "For each legacy table",
+        "type": "ForEach",
+        "dependsOn": [],
+        "typeProperties": {
+          "items": {
+            "value": "@pipeline().parameters.tables",
+            "type": "Expression"
+          },
+          "isSequential": false,
+          "batchCount": 4,
+          "activities": [
+            {
+              "name": "Copy Synapse table to Bronze",
+              "type": "Copy",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.04:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 300,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "source": {
+                  "type": "SqlDWSource",
+                  "sqlReaderQuery": {
+                    "value": "@concat('SELECT * FROM ', item().schema, '.', item().table, ' ', item().filter)",
+                    "type": "Expression"
+                  },
+                  "queryTimeout": "02:00:00",
+                  "partitionOption": "None",
+                  "datasetSettings": {
+                    "annotations": [],
+                    "type": "AzureSqlDWTable",
+                    "schema": [],
+                    "externalReferences": {
+                      "connection": "cccccccc-0000-0000-0000-000000000d01"
+                    }
+                  }
+                },
+                "sink": {
+                  "type": "LakehouseTableSink",
+                  "tableActionOption": "Overwrite",
+                  "datasetSettings": {
+                    "annotations": [],
+                    "linkedService": {
+                      "name": "LH_Bronze",
+                      "properties": {
+                        "annotations": [],
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
+                          "artifactId": "aaaaaaaa-0000-0000-0000-000000000001",
+                          "rootFolder": "Tables"
+                        }
+                      }
+                    },
+                    "type": "LakehouseTable",
+                    "schema": [],
+                    "typeProperties": {
+                      "table": {
+                        "value": "@item().target",
+                        "type": "Expression"
+                      }
+                    }
+                  }
+                },
+                "enableStaging": false,
+                "translator": {
+                  "type": "TabularTranslator",
+                  "typeConversion": true,
+                  "typeConversionSettings": {
+                    "allowDataTruncation": false,
+                    "treatBooleanAsNumber": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "parameters": {
+      "tables": {
+        "type": "array",
+        "defaultValue": [
+          {
+            "schema": "dw",
+            "table": "FactSales",
+            "target": "legacy_dw_factsales",
+            "filter": ""
+          },
+          {
+            "schema": "dw",
+            "table": "DimCustomer",
+            "target": "legacy_dw_dimcustomer",
+            "filter": ""
+          },
+          {
+            "schema": "dw",
+            "table": "DimProduct",
+            "target": "legacy_dw_dimproduct",
+            "filter": ""
+          },
+          {
+            "schema": "dw",
+            "table": "SalesSummaryWeekly",
+            "target": "legacy_dw_salessummaryweekly",
+            "filter": ""
+          }
+        ]
+      }
+    },
+    "annotations": [
+      "bwb",
+      "migration"
+    ]
+  }
+}
