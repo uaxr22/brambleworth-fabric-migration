@@ -350,6 +350,13 @@ flowchart LR
   end
 ```
 
+> ⚡ **Shortcut:** `scripts/setup_cicd.sh` does steps 1–4 in one run on your own machine (needs `az login`, `gh auth login` and `jq`):
+> ```bash
+> FABRIC_CAPACITY_ID=<capacity-guid> ./scripts/setup_cicd.sh      # creates the workspaces
+> # or reuse existing ones: DEV_WORKSPACE_ID=.. TEST_WORKSPACE_ID=.. PROD_WORKSPACE_ID=.. ./scripts/setup_cicd.sh
+> ```
+> A Fabric admin still has to enable *Service principals can use Fabric APIs* in the tenant settings.
+
 1. **Create three workspaces:** `BWB-DE-DEV`, `BWB-DE-TEST`, `BWB-DE-PROD`.
 2. **Create the deployment identity** in Entra ID: **App registrations → New**, named `sp-bwb-fabric-deploy`.
    * Under **Certificates & secrets → Federated credentials**, add *GitHub Actions deploying Azure resources* three times, with **Entity type: Environment** set to `dev`, `test` and `prod` for your repo.
