@@ -92,7 +92,7 @@ Every activity receives `run_id = @pipeline().RunId`, so all rows written in one
 | Who has access | Data engineers: Contributor | Engineers: Viewer; SPN: Admin | Engineers: Viewer; SPN: Admin; Report consumers: access through the semantic model only |
 
 * **Deployment identity:** an Entra app registration with a **federated credential per GitHub Environment** (OIDC), so no secret is stored. The tenant setting *Service principals can use Fabric APIs* must be enabled for a security group that contains the app.
-* **No GUIDs in code:** notebooks find lakehouse paths at run time with `notebookutils.lakehouse.getWithProperties()`. Item metadata GUIDs are swapped per environment by `workspace/parameter.yml`.
+* **No GUIDs in code:** notebooks find lakehouse paths at run time with `notebookutils.lakehouse.getWithProperties()`. Item references use `logicalId`s, which Fabric Git sync and fabric-cicd resolve per workspace; `workspace/parameter.yml` handles the rest (connection IDs).
 * **Data residency:** the capacity is in UK South and OneLake data stays in-region.
 
 ## 7. Performance design

@@ -4,6 +4,8 @@ Checks:
   * every <name>.<Type> folder has a valid .platform whose type/displayName match the folder
   * logicalIds are unique GUIDs
   * notebooks: Fabric source header, every code cell compiles, consumers %run nb_lib_bwb
+  * notebooks/pipelines: lakehouse references are logicalIds of Lakehouses in this repo
+    (Fabric Git sync fails with "Missing Dependencies" otherwise)
   * pipelines: valid JSON, dependsOn targets exist, notebookId references resolve to repo items
   * parameter.yml: every find_replace entry defines DEV, TEST and PROD
 """
@@ -82,6 +84,10 @@ def main() -> int:
                     compile(code, f"{item.name}[cell {i}]", "exec")
                 except SyntaxError as exc:
                     err(f"{item.name}: cell {i} does not compile: {exc}")
+            # default/known lakehouse ids must be logicalIds of lakehouses in this repo
+            for lh_id in re.findall(r'"(?:default_lakehouse|id)":\s*"([0-9a-fA-F-]{36})"', text):
+                if logical_ids.get(lh_id, "").split(".")[-1] != "Lakehouse":
+                    err(f"{item.name}: lakehouse reference {lh_id} is not a Lakehouse logicalId in this repo")
             if name != "nb_lib_bwb" and "%run nb_lib_bwb" not in text:
                 err(f"{item.name}: does not %run nb_lib_bwb")
         elif item_type == "DataPipeline":
@@ -92,6 +98,17 @@ def main() -> int:
                 for dep in a.get("dependsOn", []):
                     if dep["activity"] not in names:
                         err(f"{item.name}: '{a['name']}' depends on unknown '{dep['activity']}'")
+                lh = (
+                    a.get("typeProperties", {})
+                    .get("sink", {})
+                    .get("datasetSettings", {})
+                    .get("linkedService", {})
+                    .get("properties", {})
+                    .get("typeProperties", {})
+                    .get("artifactId")
+                )
+                if lh and logical_ids.get(lh, "").split(".")[-1] != "Lakehouse":
+                    err(f"{item.name}: '{a['name']}' sink lakehouse {lh} is not a Lakehouse logicalId in this repo")
                 nb_id = a.get("typeProperties", {}).get("notebookId")
                 if nb_id and nb_id not in logical_ids:
                     err(f"{item.name}: '{a['name']}' references unknown notebook {nb_id}")

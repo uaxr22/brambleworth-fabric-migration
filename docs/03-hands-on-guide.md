@@ -99,7 +99,7 @@ Use either option. **Option A** is how developers work day to day. **Option B** 
 2. Open **Workspace settings → Git integration**, choose **GitHub** and add a connection with a fine-grained PAT (*Contents: read/write* on the repo).
 3. Select the repo, a **feature branch** (for example `feature/<yourname>-lab`), and set **Git folder** to `workspace`.
 4. Click **Connect and sync**. Fabric creates the 3 lakehouses, 9 notebooks and 2 pipelines from Git.
-5. Open the notebooks' default lakehouse settings and check they point at the lakehouses in *your* workspace. After a Git sync, Fabric rebinds these by name. If one shows *missing*, re-attach it: `nb_10`, `nb_00` and `nb_90` use `LH_Bronze`; `nb_20` uses `LH_Silver`; the rest use `LH_Gold`.
+5. Check a notebook's default lakehouse points at the lakehouse in *your* workspace. Item references in Git use each lakehouse's `logicalId`, which Fabric resolves on sync. If one shows *missing*, re-attach it: `nb_10`, `nb_00` and `nb_90` use `LH_Bronze`; `nb_20` uses `LH_Silver`; the rest use `LH_Gold`.
 
 ### Option B: deploy with fabric-cicd from your laptop
 
@@ -109,7 +109,7 @@ az login --allow-no-subscriptions          # your user needs Contributor+ on the
 python deploy/deploy.py --environment DEV --workspace-id <workspace-guid>
 ```
 
-The workspace GUID is the value after `/groups/` in the workspace URL. `fabric-cicd` publishes the items, then swaps the placeholder GUIDs in [`workspace/parameter.yml`](../workspace/parameter.yml) (default lakehouse, workspace and connection IDs) for the real IDs in the target workspace.
+The workspace GUID is the value after `/groups/` in the workspace URL. `fabric-cicd` publishes the items, resolves every same-workspace reference (each item's `logicalId`) to the real IDs in the target workspace, and applies [`workspace/parameter.yml`](../workspace/parameter.yml) for the rest (workspace marker and connection IDs).
 
 **Check:** the workspace shows `LH_Bronze`, `LH_Silver`, `LH_Gold`, `nb_00` … `nb_99`, `nb_lib_bwb`, `pl_01…` and `pl_10…`.
 
@@ -416,6 +416,7 @@ FROM ops_dq_results GROUP BY CAST(checked_at AS date), rule_name ORDER BY d DESC
 | Symptom | Cause / fix |
 |---|---|
 | `%run nb_lib_bwb` fails with *notebook not found* | `nb_lib_bwb` wasn't deployed, or it has a different name. Re-sync or redeploy. |
+| Git sync fails with *Missing Dependencies … Lakehouse* | A notebook or pipeline references a lakehouse ID that isn't a `logicalId` from a `.platform` file in the repo. Run `python scripts/validate_fabric_items.py`; it reports the offending reference. |
 | `getWithProperties` raises *Artifact not found* | The lakehouse isn't in the **same** workspace as the notebook, or it was renamed. Names must be `LH_Bronze`, `LH_Silver` and `LH_Gold`. |
 | Bronze run fails with `FAILFAST` / malformed record | The extract doesn't match `schemas.LANDING_SCHEMAS`. Fix it at the source, or version the schema. Don't relax to `PERMISSIVE`. |
 | Reconciliation `MISMATCH` | Compare `diff_*` columns in `ops_reconciliation`, then drill in: `legacy_dw_factsales` against `fact_sales` for that month. Common causes are a different filter, rounding (`bround`), or a missing case-normalisation. |

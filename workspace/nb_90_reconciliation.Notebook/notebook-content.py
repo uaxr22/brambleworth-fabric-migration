@@ -8,12 +8,12 @@
 # META   },
 # META   "dependencies": {
 # META     "lakehouse": {
-# META       "default_lakehouse": "aaaaaaaa-0000-0000-0000-000000000001",
+# META       "default_lakehouse": "3be3a7ee-2fe4-5b89-a458-6ba11a7b5070",
 # META       "default_lakehouse_name": "LH_Bronze",
-# META       "default_lakehouse_workspace_id": "11111111-1111-1111-1111-111111111111",
+# META       "default_lakehouse_workspace_id": "00000000-0000-0000-0000-000000000000",
 # META       "known_lakehouses": [
 # META         {
-# META           "id": "aaaaaaaa-0000-0000-0000-000000000001"
+# META           "id": "3be3a7ee-2fe4-5b89-a458-6ba11a7b5070"
 # META         }
 # META       ]
 # META     }

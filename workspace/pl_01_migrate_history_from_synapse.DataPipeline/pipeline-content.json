@@ -55,7 +55,7 @@
                         "type": "Lakehouse",
                         "typeProperties": {
                           "workspaceId": "00000000-0000-0000-0000-000000000000",
-                          "artifactId": "aaaaaaaa-0000-0000-0000-000000000001",
+                          "artifactId": "3be3a7ee-2fe4-5b89-a458-6ba11a7b5070",
                           "rootFolder": "Tables"
                         }
                       }
