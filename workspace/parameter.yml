@@ -20,12 +20,15 @@ find_replace:
     item_type: ["Notebook", "DataPipeline"]
 
   # --- Synapse Dedicated SQL Pool connection used by pl_01 (per-environment) ---------------
-  # Create the connection in Fabric (Settings > Manage connections and gateways), give the
-  # deployment service principal 'User' on it, then paste the connection IDs here.
-  - find_value: "cccccccc-0000-0000-0000-000000000d01"
-    replace_value:
-      DEV: "cccccccc-0000-0000-0000-000000000d01"   # TODO: DEV Synapse connection id
-      TEST: "cccccccc-0000-0000-0000-000000000d01"  # TODO: TEST Synapse connection id
-      PROD: "cccccccc-0000-0000-0000-000000000d01"  # TODO: PROD Synapse connection id
-    item_type: "DataPipeline"
-    item_name: "pl_01_migrate_history_from_synapse"
+  # pl_01 is committed WITHOUT a connection (an unknown connection id blocks Git sync).
+  # After the first sync: open pl_01 in DEV, pick your Synapse connection on the Copy
+  # source, commit from Fabric. Then uncomment and fill in the entry below so CI/CD maps
+  # the DEV connection id to the TEST / PROD connections.
+  #
+  # - find_value: "<DEV synapse connection id>"
+  #   replace_value:
+  #     DEV: "<DEV synapse connection id>"
+  #     TEST: "<TEST synapse connection id>"
+  #     PROD: "<PROD synapse connection id>"
+  #   item_type: "DataPipeline"
+  #   item_name: "pl_01_migrate_history_from_synapse"

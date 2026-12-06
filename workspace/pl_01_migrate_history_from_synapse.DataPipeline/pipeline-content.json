@@ -1,6 +1,6 @@
 {
   "properties": {
-    "description": "One-off / wave-based historical copy of Synapse Dedicated SQL Pool tables into LH_Bronze (legacy_* tables)",
+    "description": "One-off / wave-based historical copy of Synapse Dedicated SQL Pool tables into LH_Bronze (legacy_* tables). Select the Synapse connection on the Copy source after first sync (see docs Lab 7).",
     "activities": [
       {
         "name": "For each legacy table",
@@ -37,10 +37,7 @@
                   "datasetSettings": {
                     "annotations": [],
                     "type": "AzureSqlDWTable",
-                    "schema": [],
-                    "externalReferences": {
-                      "connection": "cccccccc-0000-0000-0000-000000000d01"
-                    }
+                    "schema": []
                   }
                 },
                 "sink": {

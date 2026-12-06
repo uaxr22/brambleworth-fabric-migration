@@ -284,7 +284,7 @@ display(spark.sql(f"DESCRIBE HISTORY delta.`{fabric_layout().table('gold', 'fact
 Skip this lab if you don't have a Synapse pool.
 
 1. In Fabric, go to **Settings → Manage connections and gateways → New connection**. Choose **Azure Synapse Analytics (SQL DW)**, enter the server `bwb-syn-prod.sql.azuresynapse.net` and database `BWB_DW`, and authenticate as a service principal or with OAuth. Share the connection with the deployment service principal.
-2. Copy the connection ID into [`workspace/parameter.yml`](../workspace/parameter.yml) under the `cccccccc-…d01` entry for each environment. Commit the change and redeploy.
+2. Open `pl_01_migrate_history_from_synapse`, select the **Copy Synapse table to Bronze** activity inside the ForEach, and on the **Source** tab choose the connection you just created. Save, then commit from **Source control** (this writes the DEV connection ID to Git). For CI/CD, uncomment the Synapse entry in [`workspace/parameter.yml`](../workspace/parameter.yml) and add the TEST and PROD connection IDs. The pipeline is committed without a connection on purpose: an unknown connection ID blocks Git sync.
 3. Run `pl_01_migrate_history_from_synapse`. The `tables` parameter defaults to the `dw` tables; [`migration/config/tables_to_migrate.json`](../migration/config/tables_to_migrate.json) shows the format. For very large facts, add a `filter` such as `WHERE OrderDateKey BETWEEN 20240101 AND 20241231` and run one slice at a time.
 4. The pipeline writes `LH_Bronze.legacy_dw_*` tables. From now on, `nb_90` reconciles the **real** Synapse numbers against Fabric every night of the parallel run.
 
