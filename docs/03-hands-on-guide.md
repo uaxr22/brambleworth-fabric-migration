@@ -99,7 +99,7 @@ Use either option. **Option A** is how developers work day to day. **Option B** 
 2. Open **Workspace settings → Git integration**, choose **GitHub** and add a connection with a fine-grained PAT (*Contents: read/write* on the repo).
 3. Select the repo, a **feature branch** (for example `feature/<yourname>-lab`), and set **Git folder** to `workspace`.
 4. Click **Connect and sync**. Fabric creates the 3 lakehouses, 9 notebooks and 2 pipelines from Git.
-5. Check a notebook's default lakehouse points at the lakehouse in *your* workspace. Item references in Git use each lakehouse's `logicalId`, which Fabric resolves on sync. If one shows *missing*, re-attach it: `nb_10`, `nb_00` and `nb_90` use `LH_Bronze`; `nb_20` uses `LH_Silver`; the rest use `LH_Gold`.
+5. The notebooks are committed **without a default lakehouse**: the code finds `LH_Bronze`, `LH_Silver` and `LH_Gold` in the current workspace at run time, so nothing needs re-binding after a sync. To browse tables or run `%%sql` cells interactively, add a lakehouse from the notebook's Explorer pane; just don't commit that change.
 
 ### Option B: deploy with fabric-cicd from your laptop
 

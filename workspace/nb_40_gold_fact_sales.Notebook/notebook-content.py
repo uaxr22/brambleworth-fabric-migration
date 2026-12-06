@@ -6,18 +6,7 @@
 # META   "kernel_info": {
 # META     "name": "synapse_pyspark"
 # META   },
-# META   "dependencies": {
-# META     "lakehouse": {
-# META       "default_lakehouse": "ddae16d3-ab2f-5e1c-8b10-8d6b72ab2949",
-# META       "default_lakehouse_name": "LH_Gold",
-# META       "default_lakehouse_workspace_id": "00000000-0000-0000-0000-000000000000",
-# META       "known_lakehouses": [
-# META         {
-# META           "id": "ddae16d3-ab2f-5e1c-8b10-8d6b72ab2949"
-# META         }
-# META       ]
-# META     }
-# META   }
+# META   "dependencies": {}
 # META }
 
 # MARKDOWN ********************

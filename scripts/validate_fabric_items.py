@@ -4,7 +4,8 @@ Checks:
   * every <name>.<Type> folder has a valid .platform whose type/displayName match the folder
   * logicalIds are unique GUIDs
   * notebooks: Fabric source header, every code cell compiles, consumers %run nb_lib_bwb
-  * notebooks/pipelines: lakehouse references are logicalIds of Lakehouses in this repo
+  * notebooks carry no default lakehouse (Git sync can't rebind it)
+  * pipelines: lakehouse references are logicalIds of Lakehouses in this repo
     (Fabric Git sync fails with "Missing Dependencies" otherwise)
   * pipelines: valid JSON, dependsOn targets exist, notebookId references resolve to repo items
   * parameter.yml: every find_replace entry defines DEV, TEST and PROD
@@ -84,10 +85,10 @@ def main() -> int:
                     compile(code, f"{item.name}[cell {i}]", "exec")
                 except SyntaxError as exc:
                     err(f"{item.name}: cell {i} does not compile: {exc}")
-            # default/known lakehouse ids must be logicalIds of lakehouses in this repo
-            for lh_id in re.findall(r'"(?:default_lakehouse|id)":\s*"([0-9a-fA-F-]{36})"', text):
-                if logical_ids.get(lh_id, "").split(".")[-1] != "Lakehouse":
-                    err(f"{item.name}: lakehouse reference {lh_id} is not a Lakehouse logicalId in this repo")
+            # Git sync does not rebind a notebook's default lakehouse, so none may be committed;
+            # code resolves lakehouse paths at runtime via fabric_layout().
+            if "default_lakehouse" in text:
+                err(f"{item.name}: commit notebooks without a default lakehouse (see parameter.yml)")
             if name != "nb_lib_bwb" and "%run nb_lib_bwb" not in text:
                 err(f"{item.name}: does not %run nb_lib_bwb")
         elif item_type == "DataPipeline":

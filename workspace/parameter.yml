@@ -7,17 +7,18 @@
 # notebookutils (see bwb_fabric.config.fabric_layout). Only item metadata needs replacing.
 
 find_replace:
-  # Same-workspace references (lakehouses, notebooks) use the referenced item's *logicalId*
-  # from its .platform file. Fabric Git sync and fabric-cicd both resolve logicalIds to the
-  # real item IDs in the target workspace automatically, so no entry is needed for them.
+  # Same-workspace references in pipelines (notebooks, lakehouse sinks) use the referenced
+  # item's *logicalId* from its .platform file; Fabric Git sync and fabric-cicd resolve them.
+  # Notebooks deliberately have NO default lakehouse in Git: Git sync does not rebind it,
+  # and the code resolves lakehouse paths at runtime (bwb_fabric.config.fabric_layout).
 
-  # --- "Same workspace" marker used in notebook and pipeline metadata ----------------------
+  # --- "Same workspace" marker used in pipeline metadata ----------------------------------
   - find_value: "00000000-0000-0000-0000-000000000000"
     replace_value:
       DEV: "$workspace.$id"
       TEST: "$workspace.$id"
       PROD: "$workspace.$id"
-    item_type: ["Notebook", "DataPipeline"]
+    item_type: "DataPipeline"
 
   # --- Synapse Dedicated SQL Pool connection used by pl_01 (per-environment) ---------------
   # pl_01 is committed WITHOUT a connection (an unknown connection id blocks Git sync).
