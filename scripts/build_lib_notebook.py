@@ -93,7 +93,7 @@ def _check_no_name_clashes() -> None:
         tree = ast.parse((PKG / f"{mod}.py").read_text())
         for node in tree.body:
             names = []
-            if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            if isinstance(node, ast.FunctionDef | ast.ClassDef):
                 names = [node.name]
             elif isinstance(node, ast.Assign):
                 names = [t.id for t in node.targets if isinstance(t, ast.Name)]
