@@ -7,6 +7,10 @@ on:
       - "workspace/**"
       - "src/**"
       - "deploy/**"
+      - "scripts/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "requirements-*.txt"
       - ".github/workflows/**"
   workflow_dispatch:
 
