@@ -62,6 +62,15 @@ See [Lab 9](03-hands-on-guide.md#lab-9--set-up-cicd-dev--test--prod) for click-b
 | GitHub Environment variables | `FABRIC_WORKSPACE_ID`, `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` |
 | Optional secret | `AZURE_CLIENT_SECRET`, only if you can't use OIDC (`deploy_auth.py` picks it up) |
 
+### Branch protection on `main`
+
+| Setting | Value | Why |
+|---|---|---|
+| Require a pull request before merging | On, **0 approvals** | Solo maintainer: GitHub does not let you approve your own PR. Raise to 1+ once the internal team joins. |
+| Required status checks | `Lint + validate Fabric items`, `PySpark tests (parquet)`, `PySpark tests (delta)` | These are the names CI reports **on pull requests**. Don't pick the `ci / …` names: those come from CD's reusable-workflow call and never appear on a PR, so the merge would wait forever. |
+| Force pushes / deletions | Blocked | Protects history that DEV's Git sync and CD depend on. |
+| Allow bypass for admins | On | Fabric Git integration commits from the DEV workspace push to `main` as the connected user. |
+
 ## 5. Rollback
 
 | Scenario | Action |
