@@ -22,27 +22,23 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
-  dev:
+  # DEV is not deployed by CD: BWB-DE-DEV is connected to `main` with Fabric Git
+  # integration, so it already tracks main. Deploying into it as well would show up
+  # as uncommitted changes in the workspace. (Run _deploy manually for DEV if needed.)
+
+  test:
     needs: ci
     uses: ./.github/workflows/_deploy.yml
     with:
-      github_environment: dev
-      fabric_environment: DEV
-      smoke_test: false
-
-  test:
-    needs: dev
-    uses: ./.github/workflows/_deploy.yml
-    with:
-      github_environment: test          # protection rule: 1 reviewer
+      github_environment: test          # protection rule: required reviewer
       fabric_environment: TEST
-      smoke_test: true                  # full pipeline run + reconciliation must pass
+      smoke_test: true                  # sample data + full pipeline run + reconciliation must pass
 
   prod:
     needs: test
     uses: ./.github/workflows/_deploy.yml
     with:
-      github_environment: prod          # protection rules: 2 reviewers, main branch only
+      github_environment: prod          # protection rules: required reviewer, main branch only
       fabric_environment: PROD
       exclude_regex: "^nb_00_.*"        # tutorial sample-data notebook never ships to PROD
       smoke_test: false

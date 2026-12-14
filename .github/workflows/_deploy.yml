@@ -48,11 +48,20 @@ jobs:
           ARGS="--environment ${{ inputs.fabric_environment }} --workspace-id ${{ vars.FABRIC_WORKSPACE_ID }}"
           if [ -n "${{ inputs.exclude_regex }}" ]; then ARGS="$ARGS --exclude ${{ inputs.exclude_regex }}"; fi
           python deploy/deploy.py $ARGS
-      - name: Smoke test - run nightly pipeline
+      - name: Smoke test - load sample data (non-PROD only)
         if: ${{ inputs.smoke_test }}
         run: >
           python deploy/run_pipeline.py
           --workspace-id ${{ vars.FABRIC_WORKSPACE_ID }}
-          --pipeline pl_10_nightly_medallion
+          --item nb_00_setup_sample_data --type Notebook
+          --param batch=day1
+          --timeout-min 30
+      - name: Smoke test - run nightly pipeline (must reconcile)
+        if: ${{ inputs.smoke_test }}
+        run: >
+          python deploy/run_pipeline.py
+          --workspace-id ${{ vars.FABRIC_WORKSPACE_ID }}
+          --item pl_10_nightly_medallion
           --param run_reconciliation=true
+          --param load_date=2025-11-30
           --timeout-min 90

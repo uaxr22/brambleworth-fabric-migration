@@ -40,7 +40,10 @@ gitGraph
 ## 4. CD (`.github/workflows/cd.yml`): runs on merge to `main`
 
 ```
-ci  ─►  dev (auto)  ─►  test (1 approval, then smoke run pl_10 + reconciliation)  ─►  prod (2 approvals, main only)
+ci  ─►  test (approval, then smoke: nb_00 day1 + pl_10 + reconciliation)  ─►  prod (approval, main only)
+
+DEV is not a CD target: BWB-DE-DEV is connected to `main` with Fabric Git integration and
+already tracks it (Source control > Update all).
 ```
 
 * Each stage calls `_deploy.yml`, which logs in to Azure with **OIDC** (no stored secret), runs `deploy/deploy.py` (fabric-cicd `publish_all_items` then `unpublish_all_orphan_items`, never deleting `LH_*`), and optionally runs `deploy/run_pipeline.py`.

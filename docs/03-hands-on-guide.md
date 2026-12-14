@@ -346,7 +346,7 @@ flowchart LR
   PR[Pull request] --> CI[CI: ruff · lib-sync check · item validation · pytest parquet+delta]
   CI -->|merge to main| CD
   subgraph CD[CD workflow]
-    D[Deploy DEV] --> T[Deploy TEST<br/>+ smoke run pl_10 + reconciliation] --> P[Deploy PROD<br/>approval required]
+    T[Deploy TEST<br/>+ smoke: nb_00 day1, pl_10, reconciliation] --> P[Deploy PROD<br/>approval required]
   end
 ```
 
@@ -368,7 +368,7 @@ flowchart LR
 
    Add protection rules: `test` needs 1 required reviewer; `prod` needs 2 reviewers and *Deployment branches: main only*.
 4. **Protect `main`.** Go to **Settings → Branches → Add rule**, then require a PR and require the status checks *Lint + validate Fabric items*, *PySpark tests (parquet)* and *PySpark tests (delta)*.
-5. **Merge a PR.** The `CD` workflow runs CI again, deploys to DEV, waits for approval, deploys to TEST and runs `pl_10` there as a smoke test (which must pass reconciliation), then waits for approval and deploys to PROD (excluding `nb_00`).
+5. **Merge a PR.** The `CD` workflow runs CI again, waits for approval, deploys to TEST and smoke-tests it (loads day-1 sample data with `nb_00`, then runs `pl_10`, which must pass reconciliation), then waits for approval and deploys to PROD (excluding `nb_00`). DEV is not a CD target: it is Git-connected to `main` and picks up changes through **Source control → Update all**.
 
 Details, branching model and rollback are in [05 · CI/CD and Git workflow](05-cicd-and-git-workflow.md).
 
