@@ -57,13 +57,18 @@ echo "service principal object id $SP_OBJECT_ID"
 
 # --------------------------------------------------------------------------- 2. OIDC creds
 log "Federated credentials for GitHub Environments"
+# GitHub now issues OIDC subjects with immutable owner/repo IDs:
+#   repo:<owner>@<owner_id>/<repo>@<repo_id>:environment:<env>
+OWNER_ID=$(gh api "repos/$REPO" --jq .owner.id)
+REPO_ID=$(gh api "repos/$REPO" --jq .id)
+SUBJECT_PREFIX="repo:${REPO%%/*}@${OWNER_ID}/${REPO##*/}@${REPO_ID}"
 for env in dev test prod; do
   name="github-${env}"
   if az ad app federated-credential list --id "$APP_ID" --query "[?name=='$name'].name" -o tsv | grep -q .; then
     echo "exists: $name"
   else
     az ad app federated-credential create --id "$APP_ID" --parameters "$(jq -n \
-      --arg n "$name" --arg s "repo:${REPO}:environment:${env}" \
+      --arg n "$name" --arg s "${SUBJECT_PREFIX}:environment:${env}" \
       '{name:$n, issuer:"https://token.actions.githubusercontent.com", subject:$s, audiences:["api://AzureADTokenExchange"]}')" >/dev/null
     echo "created: $name"
   fi

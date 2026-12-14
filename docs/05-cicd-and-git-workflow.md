@@ -56,7 +56,7 @@ See [Lab 9](03-hands-on-guide.md#lab-9--set-up-cicd-dev--test--prod) for click-b
 
 | Item | Value |
 |---|---|
-| Entra app | `sp-bwb-fabric-deploy`, with federated credentials for subjects `repo:<org>/<repo>:environment:dev`, `…:test` and `…:prod` |
+| Entra app | `sp-bwb-fabric-deploy`, with federated credentials for subjects `repo:<owner>@<owner_id>/<repo>@<repo_id>:environment:dev`, `…:test` and `…:prod` (GitHub's immutable-ID subject format) |
 | Tenant setting | *Service principals can use Fabric APIs* enabled for a group containing the app |
 | Workspace role | The app is Admin (or Member) on each workspace |
 | GitHub Environment variables | `FABRIC_WORKSPACE_ID`, `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` |

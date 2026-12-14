@@ -359,7 +359,7 @@ flowchart LR
 
 1. **Create three workspaces:** `BWB-DE-DEV`, `BWB-DE-TEST`, `BWB-DE-PROD`.
 2. **Create the deployment identity** in Entra ID: **App registrations → New**, named `sp-bwb-fabric-deploy`.
-   * Under **Certificates & secrets → Federated credentials**, add *GitHub Actions deploying Azure resources* three times, with **Entity type: Environment** set to `dev`, `test` and `prod` for your repo.
+   * Under **Certificates & secrets → Federated credentials**, add *GitHub Actions deploying Azure resources* three times, with **Entity type: Environment** set to `dev`, `test` and `prod` for your repo. Fill in the **Organization ID** and **Repository ID** too (from `gh api repos/<owner>/<repo> --jq '.owner.id, .id'`): GitHub now sends subjects in the form `repo:<owner>@<owner_id>/<repo>@<repo_id>:environment:<env>`, and the older `repo:<owner>/<repo>:environment:<env>` form fails with `AADSTS700213: No matching federated identity record`.
    * Add the app to a security group that the Fabric admin allows under *Tenant settings → Developer settings → Service principals can use Fabric APIs*.
    * In each workspace, go to **Manage access** and add the app as **Admin** (or Member).
 3. **Create the GitHub Environments.** In the repo, go to **Settings → Environments** and create `dev`, `test` and `prod`. In each, add these **variables** (they are identifiers, not secrets):
@@ -421,5 +421,6 @@ FROM ops_dq_results GROUP BY CAST(checked_at AS date), rule_name ORDER BY d DESC
 | Bronze run fails with `FAILFAST` / malformed record | The extract doesn't match `schemas.LANDING_SCHEMAS`. Fix it at the source, or version the schema. Don't relax to `PERMISSIVE`. |
 | Reconciliation `MISMATCH` | Compare `diff_*` columns in `ops_reconciliation`, then drill in: `legacy_dw_factsales` against `fact_sales` for that month. Common causes are a different filter, rounding (`bround`), or a missing case-normalisation. |
 | CI: *nb_lib_bwb is out of date* | Run `python scripts/build_lib_notebook.py` and commit the result. |
+| CD: Azure login fails with `AADSTS700213` | The federated credential subject doesn't match. The error shows the subject GitHub sent; copy it exactly into the credential (see Lab 9). |
 | CD: `401/403` from Fabric API | The service principal isn't a workspace Admin or Member, or the tenant setting doesn't include its group, or the federated credential's environment name doesn't match. |
 | Delta tests fail locally with *module not found io.delta* | Maven Central is unreachable from your network. Run in parquet mode locally; CI runs Delta. |
